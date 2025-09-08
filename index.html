@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Kuis Pergerakan Nasional - Halaman Awal</title>
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, #42a5f5, #ab47bc);
+      height: 100vh;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: white;
+    }
+    .container {
+      text-align: center;
+      background: rgba(0,0,0,0.4);
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+    }
+    h1 {
+      font-size: 28px;
+      margin-bottom: 20px;
+    }
+    p {
+      margin-bottom: 20px;
+      font-size: 18px;
+    }
+    button {
+      padding: 12px 20px;
+      font-size: 18px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      background: #ffeb3b;
+      color: #333;
+      transition: transform 0.2s ease, background 0.3s;
+    }
+    button:hover {
+      background: #fbc02d;
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Selamat Datang di Kuis</h1>
+    <p>Materi: Pergerakan Nasional Indonesia</p>
+    <button onclick="startQuiz()">Mulai Kuis 🚀</button>
+  </div>
+
+  <script>
+    function startQuiz() {
+      window.location.href = "quiz.html"; // pindah ke file quiz
+    }
+  </script>
+</body>
+</html>

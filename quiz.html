@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Kuis Interaktif - Pergerakan Nasional</title>
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, #e1f5fe, #ede7f6);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .page {
+      display: none;
+      max-width: 700px;
+      width: 90%;
+      background: #fff;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+      text-align: center;
+      animation: fadeIn 0.8s ease;
+      z-index: 2;
+    }
+    .page.active {
+      display: block;
+    }
+    h2, h3 {
+      margin-bottom: 20px;
+      color: #333;
+    }
+    button {
+      margin: 10px;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 10px;
+      background: #007BFF;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.3s;
+    }
+    button:hover {
+      background: #0056b3;
+      transform: scale(1.05);
+    }
+    .options {
+      text-align: left;
+      margin: 15px 0;
+    }
+    .options label {
+      display: block;
+      background: #f9f9f9;
+      margin: 8px 0;
+      padding: 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .options input {
+      margin-right: 10px;
+    }
+    .options label:hover {
+      background: #e3f2fd;
+    }
+    .progress {
+      margin-top: 20px;
+      height: 15px;
+      background: #cfd8dc;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, #42a5f5, #ab47bc);
+      transition: width 0.5s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Canvas Confetti */
+    #confettiCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Halaman Soal -->
+  <div class="page active" id="quizPage">
+    <h2 id="questionText"></h2>
+    <div class="options" id="options"></div>
+    <button onclick="nextQuestion()">Next ➡️</button>
+    <div class="progress"><div class="progress-fill" id="progress"></div></div>
+  </div>
+
+  <!-- Halaman Akhir -->
+  <div class="page" id="endPage">
+    <h2>Kuis Selesai 🎉</h2>
+    <h3 id="finalScore"></h3>
+    <p id="motivasi"></p>
+    <button onclick="restartQuiz()">🔄 Ulangi</button>
+  </div>
+
+  <script>
+    const questions = [
+      {q:"Salah satu dampak sistem tanam paksa pada masyarakat Indonesia adalah …",
+       options:["Petani semakin sejahtera","Belanda memberikan hak politik","Banyak rakyat menderita kelaparan karena dipaksa menanam tanaman ekspor","Rakyat terbebas dari kerja rodi"], answer:2},
+      {q:"Kesadaran nasional bangsa Indonesia mulai tumbuh karena …",
+       options:["Penderitaan akibat penjajahan memunculkan semangat bersatu","Rakyat Indonesia terbiasa dijajah","Jepang memberi janji kemerdekaan","Politik etis memberi hak kemerdekaan"], answer:0},
+      {q:"Perbedaan utama strategi kooperatif dan non-kooperatif adalah …",
+       options:["Keduanya sama-sama menggunakan cara kekerasan","Kooperatif menggunakan senjata, non-kooperatif diplomasi","Kooperatif mau bekerja sama dengan Belanda, non-kooperatif menolak kerja sama","Non-kooperatif hanya berjuang di bidang ekonomi"], answer:2},
+      {q:"Organisasi radikal non-kooperatif yang didirikan tahun 1927 adalah …",
+       options:["Partai Nasional Indonesia (PNI)","Budi Utomo","Indische Partij","Parindra"], answer:0},
+      {q:"Lahirnya Budi Utomo pada 20 Mei 1908 menandai …",
+       options:["Kongres Pemuda II","Pendirian Volksraad","Kebangkitan Nasional Indonesia","Lahirnya Proklamasi Kemerdekaan"], answer:2},
+      {q:"Peristiwa Rengasdengklok (16 Agustus 1945) bertujuan untuk …",
+       options:["Menyembunyikan Soekarno-Hatta dari sekutu","Mendesak Soekarno-Hatta segera memproklamasikan kemerdekaan","Menyusun Piagam Jakarta","Menghindari Belanda kembali ke Indonesia"], answer:1},
+      {q:"Pidato Soekarno pada 1 Juni 1945 dalam sidang BPUPKI berisi …",
+       options:["Program koperasi rakyat","Rumusan dasar negara (Pancasila)","Ajaran Marhaenisme","Proklamasi kemerdekaan"], answer:1},
+      {q:"Mohammad Hatta dikenal sebagai Bapak Koperasi Indonesia karena …",
+       options:["Menggagas pendidikan Taman Siswa","Menjadi perdana menteri pertama","Menolak proklamasi kemerdekaan","Memperjuangkan ekonomi rakyat berbasis koperasi"], answer:3},
+      {q:"Kongres Pemuda II (1928) melahirkan ikrar bersejarah, yaitu …",
+       options:["Petisi Sutardjo","Sumpah Pemuda","Proklamasi Kemerdekaan","Piagam Jakarta"], answer:1},
+      {q:"Tokoh pers nasional yang dijuluki “Raja Delik Pers” adalah …",
+       options:["Parada Harahap","R.A. Kartini","Dewi Sartika","Sutan Sjahrir"], answer:0}
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+
+    function showPage(pageId) {
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.getElementById(pageId).classList.add("active");
+    }
+
+    function loadQuestion() {
+      const q = questions[currentQuestion];
+      document.getElementById("questionText").innerText = `Soal ${currentQuestion+1}: ${q.q}`;
+      const optionsDiv = document.getElementById("options");
+      optionsDiv.innerHTML = "";
+      q.options.forEach((opt,i)=>{
+        const label = document.createElement("label");
+        label.innerHTML = `<input type="radio" name="option" value="${i}"> ${opt}`;
+        optionsDiv.appendChild(label);
+      });
+      updateProgress();
+    }
+
+    function nextQuestion() {
+      const selected = document.querySelector("input[name='option']:checked");
+      if(!selected) return alert("Pilih jawaban dulu!");
+      const answer = parseInt(selected.value);
+      if(answer === questions[currentQuestion].answer) score++;
+      currentQuestion++;
+      if(currentQuestion < questions.length) {
+        loadQuestion();
+      } else {
+        endQuiz();
+      }
+    }
+
+    function endQuiz() {
+      showPage("endPage");
+      const percent = ((score/questions.length)*100).toFixed(0);
+      document.getElementById("finalScore").innerText = `Skor Kamu: ${score}/${questions.length} (${percent}%)`;
+
+      let motivasi = "";
+      if(score === 10){
+        motivasi = "👏 Luar biasa! Applause untukmu, sangat baik!";
+        startConfetti();
+      } else if(score >= 8){
+        motivasi = "👍 Bagus sekali, pertahankan prestasimu!";
+      } else if(score >= 6){
+        motivasi = "💪 Cukup baik, terus semangat belajar ya!";
+      } else if(score >= 4){
+        motivasi = "🔥 Jangan patah semangat, kamu pasti bisa lebih baik!";
+      } else {
+        motivasi = "🌱 Terus berlatih dan jangan menyerah, kemampuanmu akan berkembang!";
+      }
+      document.getElementById("motivasi").innerText = motivasi;
+    }
+
+    function restartQuiz() {
+      stopConfetti();
+      window.location.href = "index.html"; // kembali ke halaman awal
+    }
+
+    function updateProgress() {
+      const percent = ((currentQuestion)/questions.length*100);
+      document.getElementById("progress").style.width = percent + "%";
+    }
+
+    /* 🎊 Confetti Effect */
+    const canvas = document.getElementById("confettiCanvas");
+    const ctx = canvas.getContext("2d");
+    let confettiParticles = [];
+    let confettiInterval;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function startConfetti() {
+      confettiParticles = [];
+      for(let i=0;i<200;i++){
+        confettiParticles.push({
+          x: Math.random()*canvas.width,
+          y: Math.random()*canvas.height - canvas.height,
+          r: Math.random()*6+4,
+          d: Math.random()*200+100,
+          color: `hsl(${Math.random()*360},100%,50%)`,
+          tilt: Math.random()*10-10,
+          tiltAngleIncrement: Math.random()*0.07+0.05,
+          tiltAngle: 0
+        });
+      }
+      confettiInterval = setInterval(drawConfetti,20);
+    }
+
+    function drawConfetti() {
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      confettiParticles.forEach(p=>{
+        ctx.beginPath();
+        ctx.lineWidth = p.r/2;
+        ctx.strokeStyle = p.color;
+        ctx.moveTo(p.x+p.tilt+p.r/4,p.y);
+        ctx.lineTo(p.x+p.tilt,p.y+p.tilt+p.r/4);
+        ctx.stroke();
+      });
+      updateConfetti();
+    }
+
+    function updateConfetti() {
+      confettiParticles.forEach(p=>{
+        p.tiltAngle += p.tiltAngleIncrement;
+        p.y += (Math.cos(p.d)+3+ p.r/2)/2;
+        p.tilt = Math.sin(p.tiltAngle- (p.d/3))*15;
+        if(p.y > canvas.height) {
+          p.y = -10;
+          p.x = Math.random()*canvas.width;
+        }
+      });
+    }
+
+    function stopConfetti() {
+      clearInterval(confettiInterval);
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+    }
+
+    // mulai kuis langsung saat file dibuka
+    loadQuestion();
+  </script>
+</body>
+</html>
